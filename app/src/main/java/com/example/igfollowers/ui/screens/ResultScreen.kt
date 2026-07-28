@@ -16,6 +16,7 @@ import com.example.igfollowers.model.InstagramUser
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultScreen(
+    version: String,
     result: ComparisonResult?,
     isLoading: Boolean,
     errorMessage: String?,
@@ -28,6 +29,12 @@ fun ResultScreen(
         TopAppBar(
             title = { Text("Resultados") },
             actions = {
+                Text(
+                    text = version,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
                 TextButton(onClick = onLogout) {
                     Text("Cerrar sesión")
                 }

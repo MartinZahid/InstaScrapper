@@ -37,6 +37,7 @@ fun App() {
 
     if (!isLoggedIn) {
         LoginScreen(
+            version = BuildConfig.VERSION_NAME,
             onLogin = { username, password ->
                 scope.launch {
                     isLoading = true
@@ -62,6 +63,7 @@ fun App() {
         )
     } else {
         ResultScreen(
+            version = BuildConfig.VERSION_NAME,
             result = result,
             isLoading = isLoading,
             errorMessage = errorMessage,
