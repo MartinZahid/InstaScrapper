@@ -56,12 +56,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.7.7")
 
     // instagram4j - Instagram Private API wrapper
-    implementation("com.github.brunocvcunha.instagram4j:instagram4j:1.14") {
-        exclude(group = "org.apache.httpcomponents")
-        exclude(group = "javax.xml.bind")
-    }
-    implementation("javax.xml.bind:jaxb-api:2.3.1")
-    implementation("org.glassfish.jaxb:jaxb-runtime:2.3.1")
+    implementation("com.github.instagram4j:instagram4j:2.0.7")
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
