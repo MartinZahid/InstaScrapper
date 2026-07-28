@@ -43,11 +43,12 @@ fun App() {
                     errorMessage = null
                     val loginResult = client.login(username, password)
                     isLoading = false
-                    if (loginResult.isSuccess) {
+                    loginResult.onSuccess {
                         isLoggedIn = true
                         fetchData(client, scope, { isLoading = it }, { errorMessage = it }, { result = it })
-                    } else {
-                        errorMessage = "Error: ${loginResult.exceptionOrNull()?.message ?: "Credenciales inválidas"}"
+                    }
+                    loginResult.onFailure {
+                        errorMessage = "Error: ${it.message ?: "Credenciales inválidas"}"
                     }
                 }
             },
@@ -81,14 +82,9 @@ private fun fetchData(
     scope.launch {
         setLoading(true)
         setError(null)
-        when (val compareResult = client.compare()) {
-            is kotlin.Result.Failure -> {
-                setError("Error al obtener datos: ${compareResult.exceptionOrNull()?.message}")
-            }
-            is kotlin.Result.Success -> {
-                setResult(compareResult.getOrNull())
-            }
-        }
+        client.compare()
+            .onSuccess { setResult(it) }
+            .onFailure { setError("Error al obtener datos: ${it.message}") }
         setLoading(false)
     }
 }

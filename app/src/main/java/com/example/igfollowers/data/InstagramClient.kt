@@ -6,6 +6,7 @@ import com.github.instagram4j.instagram4j.IGClient
 import com.github.instagram4j.instagram4j.actions.users.UserAction
 import com.github.instagram4j.instagram4j.models.user.Profile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withContext
 
 class InstagramClient {
@@ -13,28 +14,30 @@ class InstagramClient {
 
     suspend fun login(username: String, password: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            val loggedClient = IGClient.builder()
+            client = IGClient.builder()
                 .username(username)
                 .password(password)
                 .login()
-            client = loggedClient
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
+    private suspend fun getUserAction(): UserAction = withContext(Dispatchers.IO) {
+        val c = client ?: throw IllegalStateException("Not logged in")
+        val user = c.actions().users().info(c.selfProfile.pk!!).await()
+        UserAction(c, user)
+    }
+
     suspend fun getFollowers(): Result<List<InstagramUser>> = withContext(Dispatchers.IO) {
         try {
-            val c = client ?: throw IllegalStateException("Not logged in")
+            val userAction = getUserAction()
             val followers = mutableListOf<InstagramUser>()
-            var cursor: String? = null
-            do {
-                val feed = c.actions().users().userId(c.selfProfile.pk)
-                    .followersFeed(cursor)
-                followers.addAll(feed.profiles.map { it.toInstagramUser() })
-                cursor = feed.cursor
-            } while (cursor != null && followers.size < 5000)
+            for (page in userAction.followersFeed()) {
+                followers.addAll(page.users.map { it.toInstagramUser() })
+                if (!page.isMore_available() || followers.size >= 5000) break
+            }
             Result.success(followers)
         } catch (e: Exception) {
             Result.failure(e)
@@ -43,15 +46,12 @@ class InstagramClient {
 
     suspend fun getFollowing(): Result<List<InstagramUser>> = withContext(Dispatchers.IO) {
         try {
-            val c = client ?: throw IllegalStateException("Not logged in")
+            val userAction = getUserAction()
             val following = mutableListOf<InstagramUser>()
-            var cursor: String? = null
-            do {
-                val feed = c.actions().users().userId(c.selfProfile.pk)
-                    .followingFeed(cursor)
-                following.addAll(feed.profiles.map { it.toInstagramUser() })
-                cursor = feed.cursor
-            } while (cursor != null && following.size < 5000)
+            for (page in userAction.followingFeed()) {
+                following.addAll(page.users.map { it.toInstagramUser() })
+                if (!page.isMore_available() || following.size >= 5000) break
+            }
             Result.success(following)
         } catch (e: Exception) {
             Result.failure(e)
@@ -88,7 +88,7 @@ class InstagramClient {
     private fun Profile.toInstagramUser() = InstagramUser(
         pk = pk,
         username = username,
-        fullName = fullName ?: "",
-        profilePicUrl = profilePicUrl ?: ""
+        fullName = full_name ?: "",
+        profilePicUrl = profile_pic_url ?: ""
     )
 }
