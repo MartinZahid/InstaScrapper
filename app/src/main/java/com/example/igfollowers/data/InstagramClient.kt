@@ -19,7 +19,7 @@ class InstagramClient {
                 .password(password)
                 .login()
             Result.success(Unit)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Result.failure(e)
         }
     }
@@ -39,7 +39,7 @@ class InstagramClient {
                 if (!page.isMore_available() || followers.size >= 5000) break
             }
             Result.success(followers)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Result.failure(e)
         }
     }
@@ -53,7 +53,7 @@ class InstagramClient {
                 if (!page.isMore_available() || following.size >= 5000) break
             }
             Result.success(following)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Result.failure(e)
         }
     }
@@ -80,7 +80,7 @@ class InstagramClient {
                 notFollowingBack = notFollowingBack,
                 notFollowedBy = notFollowedBy
             ))
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Result.failure(e)
         }
     }

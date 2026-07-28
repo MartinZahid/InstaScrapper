@@ -41,15 +41,20 @@ fun App() {
                 scope.launch {
                     isLoading = true
                     errorMessage = null
-                    val loginResult = client.login(username, password)
+                    try {
+                        val loginResult = client.login(username, password)
+                        if (loginResult.isSuccess) {
+                            isLoggedIn = true
+                            client.compare()
+                                .onSuccess { result = it }
+                                .onFailure { errorMessage = "Error al obtener datos: ${it.message}" }
+                        } else {
+                            errorMessage = "Error de inicio: ${loginResult.exceptionOrNull()?.message ?: "Credenciales inválidas"}"
+                        }
+                    } catch (e: Throwable) {
+                        errorMessage = "Error inesperado: ${e::class.simpleName}: ${e.message}"
+                    }
                     isLoading = false
-                    loginResult.onSuccess {
-                        isLoggedIn = true
-                        fetchData(client, scope, { isLoading = it }, { errorMessage = it }, { result = it })
-                    }
-                    loginResult.onFailure {
-                        errorMessage = "Error: ${it.message ?: "Credenciales inválidas"}"
-                    }
                 }
             },
             isLoading = isLoading,
@@ -61,7 +66,14 @@ fun App() {
             isLoading = isLoading,
             errorMessage = errorMessage,
             onRetry = {
-                fetchData(client, scope, { isLoading = it }, { errorMessage = it }, { result = it })
+                scope.launch {
+                    isLoading = true
+                    errorMessage = null
+                    client.compare()
+                        .onSuccess { result = it }
+                        .onFailure { errorMessage = "Error al obtener datos: ${it.message}" }
+                    isLoading = false
+                }
             },
             onLogout = {
                 isLoggedIn = false
@@ -69,22 +81,5 @@ fun App() {
                 errorMessage = null
             }
         )
-    }
-}
-
-private fun fetchData(
-    client: InstagramClient,
-    scope: kotlinx.coroutines.CoroutineScope,
-    setLoading: (Boolean) -> Unit,
-    setError: (String?) -> Unit,
-    setResult: (ComparisonResult?) -> Unit
-) {
-    scope.launch {
-        setLoading(true)
-        setError(null)
-        client.compare()
-            .onSuccess { setResult(it) }
-            .onFailure { setError("Error al obtener datos: ${it.message}") }
-        setLoading(false)
     }
 }
