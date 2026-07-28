@@ -15,10 +15,12 @@ class App : Application() {
 
         val default = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            prefs.edit()
-                .putString("last_crash", "${throwable::class.java.name}: ${throwable.message ?: "?"}")
-                .putLong("last_crash_time", System.currentTimeMillis())
-                .apply()
+            try {
+                prefs.edit()
+                    .putString("last_crash", "${throwable::class.java.name}: ${throwable.message ?: "?"}")
+                    .commit()
+            } catch (_: Throwable) {
+            }
             default?.uncaughtException(thread, throwable)
         }
     }
